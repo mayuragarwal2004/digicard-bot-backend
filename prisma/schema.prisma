@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(uuid())
+  phoneNumber String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  conversations Conversation[]
+  digiCards     DigiCard[]
+}
+
+model Conversation {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  messages  Message[]
+  responses ConversationResponse[]
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  content        String
+  sender         String       // 'user' or 'bot'
+  messageType    String       @default("text") // 'text', 'image', 'link'
+  createdAt      DateTime     @default(now())
+}
+
+model ConversationResponse {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  questionKey    String       // 'name', 'businessName', 'address', etc.
+  answer         String?
+  skipped        Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  
+  @@unique([conversationId, questionKey])
+}
+
+model DigiCard {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id])
+  name              String?
+  businessName      String?
+  businessAddress   String?
+  companyStartDate  String?
+  websiteUrl        String?
+  additionalPhone   String?
+  companyDescription String?
+  businessNature    String?
+  specialities      String?
+  products          String?
+  galleryImages     String?  // JSON string of image URLs
+  isComplete        Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
